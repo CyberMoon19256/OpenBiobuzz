@@ -18,11 +18,41 @@ apply from: '../build.dependencies.gradle'
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
 
+    compileSdk 35
+    defaultConfig {
+        minSdk 24
+    }
+
     packagingOptions {
         jniLibs.useLegacyPackaging true
+    }
+}
+repositories {
+    maven {
+        url = 'https://maven.brott.dev/'
+    }
+    maven {
+        url = "https://mymaven.bylazar.com/releases"
+    }
+    maven {
+        url "https://repo.dairy.foundation/releases"
     }
 }
 
 dependencies {
     implementation project(':FtcRobotController')
+    implementation "com.acmerobotics.dashboard:dashboard:0.5.1" // FTC Dashboard
+
+    implementation 'com.pedropathing:ftc:2.0.4'
+    implementation 'com.pedropathing:telemetry:1.0.0'
+
+    implementation 'com.bylazar:fullpanels:1.0.5'
+
+    implementation "org.solverslib:core:0.3.3" // add SolversLib core
+
+
+//    implementation "com.bylazar:configurables:1.0.5"
+//    implementation "com.bylazar:docs:1.0.5"
+
+
 }
