@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 @Config
 @TeleOp(name = "TeleOp", group="Drive")
 public class TeleOpMode extends CommandOpMode{
-    Telemetry telemetry;
+    MultipleTelemetry telemetry;
     double x;
     double y;
     double rx;
@@ -23,15 +23,15 @@ public class TeleOpMode extends CommandOpMode{
 
     @Override
     public void initialize(){
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        robot.init(hardwareMap, telemetry, false);
+        //telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        robot.init(hardwareMap, false);
         waitForStart();
     }
     @Override
     public void run(){
         CommandScheduler.getInstance().run();
-        x = gamepad1.left_stick_x * 1.1;
-        y = -gamepad1.right_stick_y;
+        x = gamepad1.left_stick_x;
+        y = -gamepad1.left_stick_y;
         rx = gamepad1.right_stick_x;
         denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
         frontLeftPower = (y + x + rx) / denominator;
@@ -40,7 +40,7 @@ public class TeleOpMode extends CommandOpMode{
         backRightPower = (y + x - rx) / denominator;
         robot.frontLeft.setPower(frontLeftPower);
         robot.backLeft.setPower(backLeftPower);
+        robot.frontRight.setPower(frontRightPower);
         robot.backRight.setPower(backRightPower);
-        robot.backRight.setPower(backLeftPower);
     }
 }
