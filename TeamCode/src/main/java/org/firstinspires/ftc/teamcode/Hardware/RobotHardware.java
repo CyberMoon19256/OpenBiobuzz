@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 public class RobotHardware{
-    public GoBildaPinpointDriver pinpoint;
+    public static GoBildaPinpointDriver pinpoint;
     public Follower follower;
     private static RobotHardware instance = null;
     public static RobotHardware getInstance(){
