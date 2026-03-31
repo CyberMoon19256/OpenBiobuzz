@@ -1,16 +1,19 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Drive;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 
 @Config
 @TeleOp(name = "TeleOp", group="Drive")
 public class TeleOpMode extends CommandOpMode{
-    MultipleTelemetry telemetry;
+    //Telemetry telemetry;
     double x;
     double y;
     double rx;
@@ -42,5 +45,7 @@ public class TeleOpMode extends CommandOpMode{
         robot.backLeft.setPower(backLeftPower);
         robot.frontRight.setPower(frontRightPower);
         robot.backRight.setPower(backRightPower);
+        //telemetry.addData("X: ", robot.pinpoint.getPosX(DistanceUnit.CM));
+        //telemetry.addData("Y: ", robot.pinpoint.getPosY(DistanceUnit.CM));
     }
 }

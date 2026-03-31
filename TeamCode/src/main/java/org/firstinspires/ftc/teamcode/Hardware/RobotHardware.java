@@ -1,17 +1,15 @@
-package org.firstinspires.ftc.teamcode;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+package org.firstinspires.ftc.teamcode.Hardware;
 
+import com.pedropathing.follower.Follower;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 public class RobotHardware{
     public GoBildaPinpointDriver pinpoint;
-    Telemetry telemetry;
+    public Follower follower;
     private static RobotHardware instance = null;
     public static RobotHardware getInstance(){
         if(instance == null){
@@ -24,13 +22,13 @@ public class RobotHardware{
     public DcMotorEx frontRight;
     public DcMotorEx backRight;
     public void init(HardwareMap hardwareMap, boolean isAuto) {
-//        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pp");
-//        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-//        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        //!PE STRAFER ROTILE SUNT PUSE IN DIAGONALA NU IN X
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pp");
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        //!PE STRAFER PROBABIL SUNT FACUTE GRESIT CABLURILE DE LA MOTOARE
         frontLeft = hardwareMap.get(DcMotorEx.class, "fl");
         frontLeft.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
-        //0ofrontLeft.setDirection(DcMotorEx.Direction.REVERSE);
+        //frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
 
         backLeft = hardwareMap.get(DcMotorEx.class, "bl");
         backLeft.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
@@ -43,6 +41,10 @@ public class RobotHardware{
         backRight = hardwareMap.get(DcMotorEx.class, "br");
         backRight.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
         backRight.setDirection(DcMotorEx.Direction.REVERSE);
+
+        if (isAuto) {
+            Constants.createFollower(hardwareMap);
+        }
 
     }
 }
