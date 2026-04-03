@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import com.pedropathing.control.PIDFCoefficients;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.ftc.FollowerBuilder;
@@ -14,10 +15,15 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .mass(1);
+            .forwardZeroPowerAcceleration(-30)
+            .mass(3)
+            .headingPIDFCoefficients(new PIDFCoefficients(1,0,0.1,0))
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.01,0,0,0));
+
 
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
+            .xVelocity(57)
             .leftFrontMotorName("fl")
             .leftFrontMotorDirection(DcMotorEx.Direction.FORWARD)
             .leftRearMotorName("bl")

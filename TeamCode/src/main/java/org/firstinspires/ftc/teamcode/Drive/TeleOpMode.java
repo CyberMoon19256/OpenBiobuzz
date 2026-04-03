@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.Drive;
-import android.widget.Button;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -7,12 +6,9 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.button.GamepadButton;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Commands.simpleTurnCommand;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
@@ -23,7 +19,7 @@ public class TeleOpMode extends CommandOpMode{
     //Telemetry telemetry;
     double x;
     double y;
-    public static double rx;
+    double rx;
     double frontLeftPower;
     double backLeftPower;
     double frontRightPower;
@@ -34,11 +30,12 @@ public class TeleOpMode extends CommandOpMode{
 
     @Override
     public void initialize(){
-        //telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         robot.init(hardwareMap, false);
         gamepadEx = new GamepadEx(gamepad1);
         gamepadEx.getGamepadButton(GamepadKeys.Button.CROSS)
-                .whenPressed(new simpleTurnCommand(180));
+                 .whileHeld(new simpleTurnCommand(RobotHardware.servoOpen))
+                 .whenReleased(new simpleTurnCommand(RobotHardware.servoClosed));
         waitForStart();
     }
     @Override
@@ -56,7 +53,10 @@ public class TeleOpMode extends CommandOpMode{
         robot.backLeft.setPower(backLeftPower);
         robot.frontRight.setPower(frontRightPower);
         robot.backRight.setPower(backRightPower);
-        //telemetry.addData("X: ", robot.pinpoint.getPosX(DistanceUnit.CM));
-        //telemetry.addData("Y: ", robot.pinpoint.getPosY(DistanceUnit.CM));
+        telemetry.addData("X: ", robot.pinpoint.getPosX(DistanceUnit.INCH));
+        telemetry.addData("Y: ", robot.pinpoint.getPosY(DistanceUnit.INCH));
+        telemetry.addData("Servopos: ", robot.servo.getPosition());
+        robot.pinpoint.update();
+        telemetry.update();
     }
 }
