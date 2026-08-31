@@ -7,10 +7,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.Commands.simpleTurnCommand;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 
 @Config
@@ -32,10 +30,6 @@ public class TeleOpMode extends CommandOpMode{
     public void initialize(){
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         robot.init(hardwareMap, false);
-        gamepadEx = new GamepadEx(gamepad1);
-        gamepadEx.getGamepadButton(GamepadKeys.Button.CROSS)
-                 .whileHeld(new simpleTurnCommand(RobotHardware.servoOpen))
-                 .whenReleased(new simpleTurnCommand(RobotHardware.servoClosed));
         waitForStart();
     }
     @Override
@@ -55,7 +49,6 @@ public class TeleOpMode extends CommandOpMode{
         robot.backRight.setPower(backRightPower);
         telemetry.addData("X: ", robot.pinpoint.getPosX(DistanceUnit.INCH));
         telemetry.addData("Y: ", robot.pinpoint.getPosY(DistanceUnit.INCH));
-        telemetry.addData("Servopos: ", robot.servo.getPosition());
         robot.pinpoint.update();
         telemetry.update();
     }
