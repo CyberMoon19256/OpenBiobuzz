@@ -58,6 +58,7 @@ public class RobotHardware{
     public Pose redLoadingWallPose = new Pose(30,0);
     public Pose redHumanHivePose = new Pose(14,199);
     public Pose redHumanResetPose = new Pose(0,217);
+    public static Pose END_POSE;
 
     public Pose2D poseZero = new Pose2D(DistanceUnit.INCH, 0,0, AngleUnit.RADIANS,0);
 
@@ -81,6 +82,7 @@ public class RobotHardware{
     public double rightClawServoClosed;
     public double leftClawServoOpen;
     public double leftClawServoClosed;
+
 
     //? tag id, 1/2(closer to loading/human)
     public Pose getParkPose(int id, int distance, alliance color){
