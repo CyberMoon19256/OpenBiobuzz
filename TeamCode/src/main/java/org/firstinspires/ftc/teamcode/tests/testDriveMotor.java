@@ -2,41 +2,75 @@ package org.firstinspires.ftc.teamcode.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 @TeleOp(group = "test")
 public class testDriveMotor extends LinearOpMode {
+//    Telemetry telemetry;
+    DcMotorEx frontLeft;
+    DcMotorEx backLeft;
+    DcMotorEx frontRight;
+    DcMotorEx backRight;
     RobotHardware robot = RobotHardware.getInstance();
- //   Telemetry telemetry;
     public void runOpMode(){
-        robot.init(hardwareMap, false);
+
+        frontLeft = hardwareMap.get(DcMotorEx.class, "fl");
+        frontLeft.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        frontLeft.setDirection(DcMotorEx.Direction.REVERSE);
+
+        backLeft = hardwareMap.get(DcMotorEx.class, "bl");
+        backLeft.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        backLeft.setDirection(DcMotorEx.Direction.REVERSE);
+
+        frontRight = hardwareMap.get(DcMotorEx.class, "fr");
+        frontRight.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRight.setDirection(DcMotorEx.Direction.REVERSE);
+
+        backRight = hardwareMap.get(DcMotorEx.class, "br");
+        backRight.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRight.setDirection(DcMotorEx.Direction.REVERSE);
+        robot.init(hardwareMap,false);
         waitForStart();
         while(opModeIsActive()){
-            if(gamepad1.dpad_up || gamepad1.triangle){
-                robot.frontLeft.setPower(1);
+            if(gamepad1.dpad_up){
+                frontLeft.setPower(1);
+            } else if (gamepad1.triangle) {
+                frontLeft.setPower(-1);
+            } else{
+                frontLeft.setPower(0);
             }
-            else{
-                robot.frontLeft.setPower(0);
+            if(gamepad1.dpad_left){
+                backLeft.setPower(1);
+            } else if (gamepad1.circle) {
+                backLeft.setPower(-1);
+            } else{
+                backLeft.setPower(0);
             }
-            if(gamepad1.dpad_left || gamepad1.circle){
-                robot.backLeft.setPower(1);
-            }else{
-                robot.backLeft.setPower(0);
+            if(gamepad1.dpad_right){
+                frontRight.setPower(1);
+            } else if (gamepad1.square) {
+                frontRight.setPower(-1);
+            } else{
+                frontRight.setPower(0);
             }
-            if(gamepad1.dpad_right || gamepad1.square){
-                robot.frontRight.setPower(1);
-            }else{
-                robot.frontRight.setPower(0);
+            if(gamepad1.dpad_down){
+                backRight.setPower(1);
+            } else if (gamepad1.cross) {
+                backRight.setPower(-1);
+            } else{
+                backRight.setPower(0);
             }
-            if(gamepad1.dpad_down || gamepad1.cross){
-                robot.backRight.setPower(1);
-            }else{
-                robot.backRight.setPower(0);
-            }
-//            telemetry.addData("FL (up): ", robot.frontLeft.getPower());
-//            telemetry.addData("BL (left): ", robot.backLeft.getPower());
-//            telemetry.addData("FR (right): ", robot.frontRight.getPower());
-//            telemetry.addData("BR (down): ", robot.backRight.getPower());
+//            telemetry.addData("FL (up): ", frontLeft.getPower());
+//            telemetry.addData("BL (left): ", backLeft.getPower());
+//            telemetry.addData("FR (right): ", frontRight.getPower());
+//            telemetry.addData("BR (down): ", backRight.getPower());
 //            telemetry.update();
 
         }
