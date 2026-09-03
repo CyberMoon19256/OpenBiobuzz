@@ -1,18 +1,22 @@
 package org.firstinspires.ftc.teamcode.tests;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+@TeleOp(group = "test")
 
 public class clawServosTest extends LinearOpMode {
-    Telemetry telemetry;
     Servo rightClawServo;
     Servo leftClawServo;
     double r;
     double l;
     public void runOpMode(){
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         rightClawServo = hardwareMap.get(Servo.class, "rightClaw");
         leftClawServo = hardwareMap.get(Servo.class,"leftClaw");
         waitForStart();
