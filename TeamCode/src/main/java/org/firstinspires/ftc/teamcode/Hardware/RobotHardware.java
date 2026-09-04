@@ -15,6 +15,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
+import java.util.Random;
+
 @Config
 public class RobotHardware{
 
@@ -74,6 +76,7 @@ public class RobotHardware{
     public Servo rightClawServo;
     public Servo stopperServo;
     public Limelight3A limelight;
+    public final Random random = new Random();
 
     public int sliderMax;
     public int sliderMin;
