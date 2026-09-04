@@ -1,17 +1,23 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.AutoBlue;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 
+import org.firstinspires.ftc.teamcode.Commands.IntakeMotorCommand;
+import org.firstinspires.ftc.teamcode.Commands.StopperServoCommand;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+@Autonomous
 public class AutoBlue2 extends OpMode {
     private Follower follower;
     private Timer pathTimer, opModeTimer;
@@ -19,94 +25,139 @@ public class AutoBlue2 extends OpMode {
     RobotHardware robotHardware = new RobotHardware();
 
     public int pathState;
-    public int parkIndex = 1;
     public int limelightID=0;
-    private final Pose startPose = new Pose(125, 83, Math.toRadians(0));
-    private final Pose loadingLine = new Pose(109.5, 29, Math.toRadians(100));
-    private final Pose loadingWall = new Pose(86, 0, Math.toRadians(100));
-    private final Pose humanHive = new Pose(103, 200, Math.toRadians(90));
+    private final double stopperOpened = 0.5;
+    private final double stopperClosed = 0.55;
+    private int fillHive=0;
+    private int waitForHive=0;
+    private final Pose startPose = new Pose(125, 60, Math.toRadians(0));
+    private final Pose control1 = new Pose(103.3, 40);
+    private final Pose collect1 = new Pose(104.7, 11.4, Math.toRadians(100));
+    private final Pose back = new Pose(104.5, 40, Math.toRadians(100));
+    private final Pose control2 = new Pose(87.3, 40, Math.toRadians(100));
+    private final Pose collect2 = new Pose(89.2,12, Math.toRadians(100));
+    private final Pose control3 = new Pose(79.5,65, Math.toRadians(100));
+    private final Pose control4 = new Pose(110.4,87.4, Math.toRadians(100));
+    private final Pose humanHive = new Pose(103.8,192, Math.toRadians(90));
+    private final Pose parkControl1 = new Pose(114,63.5);
     private final Pose parkingLoading = new Pose(78, 73, Math.toRadians(180));
+    private final Pose parkControl2 = new Pose(114,116.8);
     private final Pose parkingMiddle = new Pose(78, 120, Math.toRadians(180));
+    private final Pose parkControl3 = new Pose(110,160);
+
     private final Pose parkingHuman = new Pose(78, 166, Math.toRadians(180));
 
-    PathChain moveToPollen, collect, moveToHuman, parkLoading, parkMiddle, parkHuman;
+    PathChain moveCollect1, moveBack, moveCollect2, moveToHuman, parkLoading, parkMiddle, parkHuman;
 
 
     public void buildPaths(){
-        moveToPollen = follower.pathBuilder()
-                .addPath(new BezierLine(startPose, loadingLine))
-                .setLinearHeadingInterpolation(startPose.getHeading(), loadingLine.getHeading())
+        moveCollect1 = follower.pathBuilder()
+                .addPath(new BezierCurve(startPose, control1, collect1))
+                .setTangentHeadingInterpolation()
                 .build();
-        collect = follower.pathBuilder()
-                .addPath(new BezierLine(loadingLine, loadingWall))
-                .setLinearHeadingInterpolation(loadingLine.getHeading(), loadingWall.getHeading())
+        moveBack = follower.pathBuilder()
+                .addPath(new BezierLine(collect1, back))
+                .setTangentHeadingInterpolation()
+                .setReversed()
+                .build();
+        moveCollect2 = follower.pathBuilder()
+                .addPath(new BezierCurve(back, control2, collect2))
+                .setTangentHeadingInterpolation()
                 .build();
         moveToHuman = follower.pathBuilder()
-                .addPath(new BezierLine(loadingWall, humanHive))
-                .setLinearHeadingInterpolation(loadingWall.getHeading(), humanHive.getHeading())
+                .addPath(new BezierCurve(collect2, control3, control4, humanHive))
+                .setTangentHeadingInterpolation()
+                .setReversed()
                 .build();
         parkLoading = follower.pathBuilder()
-                .addPath(new BezierLine(humanHive, parkingLoading))
-                .setLinearHeadingInterpolation(humanHive.getHeading(), parkingLoading.getHeading())
+                .addPath(new BezierCurve(humanHive, parkControl1, parkingLoading))
+                .setTangentHeadingInterpolation()
                 .build();
         parkMiddle = follower.pathBuilder()
-                .addPath(new BezierLine(humanHive, parkingMiddle))
-                .setLinearHeadingInterpolation(humanHive.getHeading(), parkingMiddle.getHeading())
+                .addPath(new BezierCurve(humanHive, parkControl2, parkingMiddle))
+                .setTangentHeadingInterpolation()
                 .build();
         parkHuman = follower.pathBuilder()
-                .addPath(new BezierLine(humanHive, parkingHuman))
-                .setLinearHeadingInterpolation(humanHive.getHeading(), parkingHuman.getHeading())
+                .addPath(new BezierCurve(humanHive, parkControl3, parkingHuman))
+                .setTangentHeadingInterpolation()
                 .build();
-
     }
 
     public void statePathUpdate(){
         switch(pathState){
             case 0:
                 if(!follower.isBusy()){
-                    follower.followPath(moveToPollen, true);
+                    follower.followPath(moveCollect1, true);
+                    CommandScheduler.getInstance().schedule(new IntakeMotorCommand(1));
                     setPathState(1);
                 }
                 break;
             case 1:
                 if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
-                    follower.followPath(collect, true);
+                    follower.followPath(moveBack, true);
+                    CommandScheduler.getInstance().schedule(new IntakeMotorCommand(0));
                     setPathState(2);
                 }
                 break;
             case 2:
                 if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
-                    follower.followPath(moveToHuman, true);
+                    follower.followPath(moveCollect2, true);
+                    CommandScheduler.getInstance().schedule(new IntakeMotorCommand(1));
                     setPathState(3);
                 }
                 break;
             case 3:
                 if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
+                    follower.followPath(moveToHuman, true);
+                    CommandScheduler.getInstance().schedule(new IntakeMotorCommand(0));
                     setPathState(4);
                 }
+                break;
             case 4:
+                if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
+                    if(waitForHive<3){
+                        if(fillHive<4){
+                            CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperOpened));
+                            CommandScheduler.getInstance().schedule(new WaitCommand(100));
+                            CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperClosed));
+                            CommandScheduler.getInstance().schedule(new WaitCommand(500));
+                            fillHive++;
+                        }else{
+                            fillHive=0;
+                            waitForHive++;
+                            CommandScheduler.getInstance().schedule(new WaitCommand(2000));
+                        }
+                    }else{
+                        setPathState(5);
+                    }
+                }
+                break;
+            case 5:
                 switch(limelightID){
-                    case 21:
-                        if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
+                    case 23:
+                        if(!follower.isBusy() || pathTimer.getElapsedTime()<15){
                             follower.followPath(parkLoading, true);
-                            setPathState(99);
+                            setPathState(67);
+                        }
+                        break;
+                    case 21:
+                        if(!follower.isBusy() || pathTimer.getElapsedTime()<15){
+                            follower.followPath(parkHuman, true);
+                            setPathState(67);
                         }
                         break;
                     case 22:
-                        if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
+                        if(!follower.isBusy() || pathTimer.getElapsedTime()<15){
                             follower.followPath(parkMiddle, true);
-                            setPathState(99);
+                            setPathState(67);
                         }
                         break;
-                    case 23:
-                        if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
-                            follower.followPath(parkHuman, true);
-                            setPathState(99);
-                        }
-                        break;
+                    default:
+                        int x = (int) (Math.random()*3 + 1);
+                        this.limelightID = x+20;
                 }
-            case 99:
-                telemetry.addLine("Finished");
+            case 67:
+                telemetry.addLine("Finished -- 67");
             default:
                 telemetry.addLine("Error in path");
         }
@@ -146,6 +197,7 @@ public class AutoBlue2 extends OpMode {
                 limelightID = llResult.getFiducialResults().get(0).getFiducialId();
             }
         }
+        RobotHardware.endPose = follower.getPose();
     }
 
     @Override
@@ -156,5 +208,4 @@ public class AutoBlue2 extends OpMode {
         // INSERT TELEMETRY
     }
 }
-
 
