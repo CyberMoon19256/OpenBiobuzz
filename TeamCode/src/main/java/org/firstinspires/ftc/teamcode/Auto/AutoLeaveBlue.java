@@ -47,13 +47,14 @@ public class AutoLeaveBlue extends OpMode {
                 setPathState(1);
                 break;
             case 1:
-                if(!follower.isBusy() || pathTimer.getElapsedTime()<11){
+                if(!follower.isBusy() || pathTimer.getElapsedTime()>11){
                     follower.followPath(park, true);
                     setPathState(67);
                 }
                 break;
             case 67:
                 telemetry.addLine("Finished -- 67");
+                break;
             default:
                 telemetry.addLine("Error in path");
         }

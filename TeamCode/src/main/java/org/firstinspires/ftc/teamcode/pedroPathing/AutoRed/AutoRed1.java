@@ -23,7 +23,7 @@ public class AutoRed1 extends OpMode {
     private Follower follower;
     private Timer pathTimer, opModeTimer;
     LLResult llResult;
-    RobotHardware robotHardware = new RobotHardware();
+    RobotHardware robotHardware = RobotHardware.getInstance();
     public int pathState;
     public int limelightID=0;
     private final double stopperOpened = 0.5;
