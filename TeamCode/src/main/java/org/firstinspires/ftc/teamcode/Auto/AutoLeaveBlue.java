@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedroPathing.AutoBlue;
+package org.firstinspires.ftc.teamcode.Auto;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
@@ -11,77 +11,44 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
-import org.firstinspires.ftc.teamcode.Commands.IntakeMotorCommand;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous
-public class AutoLeaveBlue1 extends OpMode {
+public class AutoLeaveBlue extends OpMode {
     private Follower follower;
     private Timer pathTimer, opModeTimer;
     LLResult llResult;
-    RobotHardware robotHardware = new RobotHardware();
-
+    RobotHardware robotHardware = RobotHardware.getInstance();
     public int pathState;
     public int limelightID=0;
-    private final double stopperOpened = 0.5;
-    private final double stopperClosed = 0.55;
-    private int fillHive=0;
-    private int waitForHive=0;
-    private final Pose startPose = new Pose(125, 60, Math.toRadians(0));
-    private final Pose control1 = new Pose(103.3, 40);
-    private final Pose collect1 = new Pose(104.7, 11.4, Math.toRadians(100));
-    private final Pose back = new Pose(104.5, 40, Math.toRadians(100));
-    private final Pose control2 = new Pose(87.3, 40, Math.toRadians(100));
-    private final Pose collect2 = new Pose(89.2,12, Math.toRadians(100));
-    private final Pose control3 = new Pose(79.5,65, Math.toRadians(100));
-    private final Pose control4 = new Pose(110.4,87.4, Math.toRadians(100));
-    private final Pose humanHive = new Pose(103.8,192, Math.toRadians(90));
-    private final Pose parkControl1 = new Pose(110.5,42);
-    private final Pose parkingLoading = new Pose(78, 52, Math.toRadians(180));
-    private final Pose parkControl2 = new Pose(107.7,96);
-    private final Pose parkingMiddle = new Pose(78, 98, Math.toRadians(180));
-    private final Pose parkControl3 = new Pose(108,142);
-
-    private final Pose parkingHuman = new Pose(78, 143, Math.toRadians(180));
-    private final Pose emergencyControl1 = new Pose(103.3, 51);
-    private final Pose emergencyPose1 = new Pose(110,60);
-
-    PathChain move, moveBack, moveCollect2, moveToHuman, parkLoading, parkMiddle, parkHuman;
+    private Pose startPose = new Pose().withHeading(0);
+    private Pose leavePose = new Pose().withHeading(0);
+    private Pose parkControlPose = new Pose().withHeading(0);
+    private Pose parkPose = new Pose().withHeading(0);
+    private PathChain move, park;
 
 
     public void buildPaths(){
         move = follower.pathBuilder()
-                .addPath(new BezierLine(startPose, emergencyPose1))
+                .addPath(new BezierLine(startPose, leavePose))
                 .setTangentHeadingInterpolation()
                 .build();
-        parkLoading = follower.pathBuilder()
-                .addPath(new BezierCurve(emergencyPose1, emergencyControl1, parkingLoading))
+        park = follower.pathBuilder()
+                .addPath(new BezierCurve(leavePose, parkControlPose, parkPose))
                 .setTangentHeadingInterpolation()
                 .build();
-        parkMiddle = follower.pathBuilder()
-                .addPath(new BezierCurve(emergencyPose1, emergencyControl1, parkingMiddle))
-                .setTangentHeadingInterpolation()
-                .build();
-        parkHuman = follower.pathBuilder()
-                .addPath(new BezierCurve(emergencyPose1, emergencyControl1, parkingHuman))
-                .setTangentHeadingInterpolation()
-                .build();
-
     }
 
     public void statePathUpdate(){
         switch(pathState){
             case 0:
-                if(!follower.isBusy()){
-                    follower.followPath(move, true);
-                    CommandScheduler.getInstance().schedule(new IntakeMotorCommand(1));
-                    setPathState(1);
-                }
+                follower.followPath(move, true);
+                setPathState(1);
                 break;
             case 1:
                 if(!follower.isBusy() || pathTimer.getElapsedTime()<11){
-                    follower.followPath(parkLoading, true);
+                    follower.followPath(park, true);
                     setPathState(67);
                 }
                 break;
@@ -99,9 +66,30 @@ public class AutoLeaveBlue1 extends OpMode {
 
     @Override
     public void init() {
+        double startPoseX, startPoseY,
+                leavePoseX, leavePoseY,
+                controlParkPoseX, controlParkPoseY,
+                parkPoseX, parkPoseY;
         pathTimer = new Timer();
         opModeTimer = new Timer();
         follower = Constants.createFollower(hardwareMap);
+        switch(RobotHardware.LEAVE_POINT){
+            case LOADING:
+                startPoseX = 125; startPoseY = 59;
+                leavePoseX = 110; leavePoseY = 60;
+                controlParkPoseX = 103.3; controlParkPoseY = 51;
+                parkPoseX = 77; parkPoseY = 52.8;
+                break;
+            default: // CASE HUMAN
+                startPoseX = 125; startPoseY=83;
+                leavePoseX = 108.5; leavePoseY = 82.2;
+                controlParkPoseX = 99.6; controlParkPoseY = 73.6;
+                parkPoseX = 78; parkPoseY = 73;
+        }
+        startPose = startPose.withX(startPoseX).withY(startPoseY);
+        leavePose = leavePose.withX(leavePoseX).withY(leavePoseY);
+        parkControlPose = parkControlPose.withX(controlParkPoseX).withY(controlParkPoseY);
+        parkPose = parkPose.withX(parkPoseX).withY(parkPoseY);
         // Faci restul initializarilor
         robotHardware.init(hardwareMap, true);
         CommandScheduler.getInstance().reset();

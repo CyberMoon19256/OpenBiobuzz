@@ -14,7 +14,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.Subsystems.SliderSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.SliderSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.SliderSubsystem;
 
 import java.util.Random;
 
