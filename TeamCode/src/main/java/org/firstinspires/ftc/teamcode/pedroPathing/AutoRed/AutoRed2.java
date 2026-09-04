@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.Commands.IntakeMotorCommand;
+import org.firstinspires.ftc.teamcode.Commands.SliderMotorCommand;
 import org.firstinspires.ftc.teamcode.Commands.StopperServoCommand;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -115,20 +116,18 @@ public class AutoRed2 extends OpMode {
                 break;
             case 4:
                 if(!follower.isBusy() || pathTimer.getElapsedTime()<7){
-                    if(waitForHive<2){
-                        if(fillHive<4){
-                            CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperOpened));
-                            CommandScheduler.getInstance().schedule(new WaitCommand(100));
-                            CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperClosed));
-                            CommandScheduler.getInstance().schedule(new WaitCommand(500));
-                            fillHive++;
-                        }else{
-                            fillHive=0;
-                            waitForHive++;
-                            CommandScheduler.getInstance().schedule(new WaitCommand(2000));
-                        }
+                    if(fillHive<4){
+                        CommandScheduler.getInstance().schedule(new SliderMotorCommand(RobotHardware.sliderMed));
+                        CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperOpened));
+                        CommandScheduler.getInstance().schedule(new WaitCommand(100));
+                        CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperClosed));
+                        CommandScheduler.getInstance().schedule(new WaitCommand(500));
+                        fillHive++;
                     }else{
-                        setPathState(5);
+                        CommandScheduler.getInstance().schedule(new SliderMotorCommand(RobotHardware.sliderMin));
+                        fillHive=0;
+                        waitForHive++;
+                        CommandScheduler.getInstance().schedule(new WaitCommand(2000));
                     }
                 }
                 break;

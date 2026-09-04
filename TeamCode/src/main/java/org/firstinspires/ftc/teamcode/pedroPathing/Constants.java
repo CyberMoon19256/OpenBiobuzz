@@ -17,18 +17,19 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .forwardZeroPowerAcceleration(0)
-            .lateralZeroPowerAcceleration(0)
-            .mass(0)
+            .forwardZeroPowerAcceleration(-37)
+            .lateralZeroPowerAcceleration(-65)
+            .mass(5)
             .headingPIDFCoefficients(new PIDFCoefficients(1,0,0.1,0))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0,0,0,0,0))
-            .centripetalScaling(0)
+            .centripetalScaling(0.000075)
             .translationalPIDFCoefficients(new PIDFCoefficients(0.01,0,0,0));
 
 
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(0)
-            .xVelocity(0)
+            .xVelocity(80)
+            .yVelocity(60)
             .leftFrontMotorName("fl")
             .leftFrontMotorDirection(DcMotorEx.Direction.FORWARD)
             .leftRearMotorName("bl")

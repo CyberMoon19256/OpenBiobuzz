@@ -34,8 +34,16 @@ public class RobotHardware{
         RED,
         BLUE
     }
+    public enum leavePoint{
+        LOADING,
+        HUMAN
+    }
     //*1 inspre loading 2 inspre human
     //*blue
+
+    public static alliance ALLIANCE;
+    public static leavePoint LEAVE_POINT;
+
     public Pose blueStartingPose1 = new Pose(125,59);
     public Pose blueStartingPose2 = new Pose(125,83);
     public Pose blueParkLoadingPose1 = new Pose(78,52);
@@ -81,6 +89,8 @@ public class RobotHardware{
 
     public static int sliderMax = 3300;
     public static int sliderMin = 0;
+    public static int sliderMed = 1200;
+
     public static double P = 0.0075;
     public static double I = 0;
     public static double D = 0;
