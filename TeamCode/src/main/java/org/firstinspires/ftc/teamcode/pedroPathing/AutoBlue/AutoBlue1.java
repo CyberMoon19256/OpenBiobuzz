@@ -149,7 +149,7 @@ public class AutoBlue1 extends OpMode {
                 limelightID = llResult.getFiducialResults().get(0).getFiducialId();
             }
         }
-        RobotHardware.END_POSE = follower.getPose();
+        RobotHardware.endPose = follower.getPose();
     }
 
     @Override

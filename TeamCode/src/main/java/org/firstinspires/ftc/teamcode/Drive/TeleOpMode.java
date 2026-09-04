@@ -3,14 +3,19 @@ package org.firstinspires.ftc.teamcode.Drive;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Commands.ClawCommand;
+import org.firstinspires.ftc.teamcode.Commands.IntakeMotorCommand;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 
 @Config
@@ -24,24 +29,39 @@ public class TeleOpMode extends CommandOpMode{
     double frontRightPower;
     double backRightPower;
     double loopTime;
-    int lastTag = 0;
-    LLResult llResult;
     private GamepadEx gamepadEx;
     private RobotHardware robot = RobotHardware.getInstance();
 
     @Override
     public void initialize(){
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        gamepadEx = new GamepadEx(gamepad1);
         robot.init(hardwareMap, false);
-        waitForStart();
-
+        gamepadEx.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whileHeld(
+                new IntakeMotorCommand(1)
+        )
+                .whenReleased(
+                        new IntakeMotorCommand(0)
+                );
+        gamepadEx.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenPressed(
+                        new SequentialCommandGroup(
+                                new ClawCommand(!robot.clawState),
+                                new InstantCommand(()-> robot.clawState = !robot.clawState)
+                        )
+                );
     }
     @Override
     public void run(){
         CommandScheduler.getInstance().run();
         x = gamepad1.left_stick_x;
         y = -gamepad1.left_stick_y;
-        rx = gamepad1.right_stick_x;
+        if (gamepad1.right_trigger > 0.5) {
+            rx = Range.clip(gamepad1.right_stick_x, 0, robot.headingClip);
+        }else{
+            rx = gamepad1.right_stick_x;
+        }
         frontLeftPower = (y + x + rx) ;
         backLeftPower = (y - x + rx) ;
         frontRightPower = (y - x - rx) ;
@@ -50,10 +70,6 @@ public class TeleOpMode extends CommandOpMode{
         robot.backLeft.setPower(backLeftPower);
         robot.frontRight.setPower(frontRightPower);
         robot.backRight.setPower(backRightPower);
-        llResult = robot.limelight.getLatestResult();
-        if (llResult != null && llResult.isValid()){
-            lastTag = llResult.getFiducialResults().get(0).getFiducialId();
-        }
         double loop = System.nanoTime();
         telemetry.addData("X ", robot.pinpoint.getPosX(DistanceUnit.INCH));
         telemetry.addData("Y ", robot.pinpoint.getPosY(DistanceUnit.INCH));

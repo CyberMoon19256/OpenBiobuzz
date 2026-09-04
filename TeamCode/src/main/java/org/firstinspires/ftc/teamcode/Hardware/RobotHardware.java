@@ -7,6 +7,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -58,7 +59,7 @@ public class RobotHardware{
     public Pose redLoadingWallPose = new Pose(30,0);
     public Pose redHumanHivePose = new Pose(14,199);
     public Pose redHumanResetPose = new Pose(0,217);
-    public static Pose END_POSE;
+    public static Pose endPose;
 
     public Pose2D poseZero = new Pose2D(DistanceUnit.INCH, 0,0, AngleUnit.RADIANS,0);
 
@@ -82,6 +83,10 @@ public class RobotHardware{
     public double rightClawServoClosed;
     public double leftClawServoOpen;
     public double leftClawServoClosed;
+
+    public double headingClip = 0.1;
+    //! open = true closed = false ( might change when it is mounted )
+    public boolean clawState = false;
 
 
     //? tag id, 1/2(closer to loading/human)
@@ -169,9 +174,10 @@ public class RobotHardware{
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRight.setDirection(DcMotorEx.Direction.REVERSE);
 
-////        intakeMotor = hardwareMap.get(DcMotorEx.class,"intake");
-//        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        intakeMotor = hardwareMap.get(DcMotorEx.class,"intake");
+        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 //
 ////        sliderMotor = hardwareMap.get(DcMotorEx.class, "slider");
 //        sliderMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
