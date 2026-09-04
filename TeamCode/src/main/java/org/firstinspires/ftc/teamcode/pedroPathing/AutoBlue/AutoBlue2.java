@@ -114,8 +114,8 @@ public class AutoBlue2 extends OpMode {
                 }
                 break;
             case 4:
-                if(!follower.isBusy() || pathTimer.getElapsedTime()<5){
-                    if(waitForHive<3){
+                if(!follower.isBusy() || pathTimer.getElapsedTime()<7){
+                    if(waitForHive<2){
                         if(fillHive<4){
                             CommandScheduler.getInstance().schedule(new StopperServoCommand(stopperOpened));
                             CommandScheduler.getInstance().schedule(new WaitCommand(100));
@@ -135,19 +135,19 @@ public class AutoBlue2 extends OpMode {
             case 5:
                 switch(limelightID){
                     case 23:
-                        if(!follower.isBusy() || pathTimer.getElapsedTime()<15){
+                        if(!follower.isBusy() || pathTimer.getElapsedTime()<11){
                             follower.followPath(parkLoading, true);
                             setPathState(67);
                         }
                         break;
                     case 21:
-                        if(!follower.isBusy() || pathTimer.getElapsedTime()<15){
+                        if(!follower.isBusy() || pathTimer.getElapsedTime()<11){
                             follower.followPath(parkHuman, true);
                             setPathState(67);
                         }
                         break;
                     case 22:
-                        if(!follower.isBusy() || pathTimer.getElapsedTime()<15){
+                        if(!follower.isBusy() || pathTimer.getElapsedTime() < 11){
                             follower.followPath(parkMiddle, true);
                             setPathState(67);
                         }
