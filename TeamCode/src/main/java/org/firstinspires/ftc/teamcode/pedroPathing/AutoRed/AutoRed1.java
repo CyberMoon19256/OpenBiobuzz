@@ -61,6 +61,7 @@ public class AutoRed1 extends OpMode {
         moveBack = follower.pathBuilder()
                 .addPath(new BezierLine(collect1, back))
                 .setTangentHeadingInterpolation()
+                .setReversed()
                 .build();
         moveCollect2 = follower.pathBuilder()
                 .addPath(new BezierCurve(back, control2, collect2))
@@ -69,6 +70,7 @@ public class AutoRed1 extends OpMode {
         moveToHuman = follower.pathBuilder()
                 .addPath(new BezierCurve(collect2, control3, control4, humanHive))
                 .setTangentHeadingInterpolation()
+                .setReversed()
                 .build();
         parkLoading = follower.pathBuilder()
                 .addPath(new BezierCurve(humanHive,parkControl1, parkingLoading))
