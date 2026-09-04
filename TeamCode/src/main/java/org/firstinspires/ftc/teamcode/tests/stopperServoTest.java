@@ -18,8 +18,15 @@ public class stopperServoTest extends LinearOpMode {
         stopperServo = hardwareMap.get(Servo.class, "stopper");
         waitForStart();
         while (opModeIsActive()){
-            r = gamepad1.right_stick_x * 0.01;
-            Range.clip(r,0,1);
+            r += gamepad1.right_stick_x * 0.001;
+            if(gamepad1.cross){
+r = 0;            }
+            if(gamepad1.triangle){
+r = 0.5         ;   }
+            if(gamepad1.square){
+                r = 0.55;
+            }
+            Range.clip(r,0,0.7);
             stopperServo.setPosition(r);
             telemetry.addData("pos", r);
             telemetry.update();

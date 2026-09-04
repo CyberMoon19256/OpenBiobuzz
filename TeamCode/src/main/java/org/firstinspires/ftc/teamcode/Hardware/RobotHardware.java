@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.Subsystems.SliderSubsystem;
 
 @Config
 public class RobotHardware{
@@ -75,18 +76,22 @@ public class RobotHardware{
     public Servo stopperServo;
     public Limelight3A limelight;
 
-    public int sliderMax;
-    public int sliderMin;
-    public double stopperServoOpen;
-    public double stopperServoClosed;
-    public double rightClawServoOpen;
-    public double rightClawServoClosed;
-    public double leftClawServoOpen;
-    public double leftClawServoClosed;
+    public static int sliderMax = 3300;
+    public static int sliderMin = 0;
+    public static double P = 0.0075;
+    public static double I = 0;
+    public static double D = 0;
+    public static double F = 0;
+    public static int sliderTick = 15;
+    public SliderSubsystem slider;
+    public double stopperServoOpen = 0.5;
+    public double stopperServoClosed = 0.55;
+    public static double clawOpen = 0.16;
+    public static double clawClosed = 0.045;
+    public boolean clawState = true;
+
 
     public double headingClip = 0.1;
-    //! open = true closed = false ( might change when it is mounted )
-    public boolean clawState = false;
 
 
     //? tag id, 1/2(closer to loading/human)
@@ -178,15 +183,20 @@ public class RobotHardware{
         intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-//
-////        sliderMotor = hardwareMap.get(DcMotorEx.class, "slider");
-//        sliderMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        sliderMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//
-////        rightClawServo = hardwareMap.get(Servo.class, "rightClaw");
-////        leftClawServo = hardwareMap.get(Servo.class,"leftClaw");
-////
-////        stopperServo = hardwareMap.get(Servo.class, "stopper");
+
+        sliderMotor = hardwareMap.get(DcMotorEx.class, "slider");
+        sliderMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        sliderMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        slider = new SliderSubsystem(P,I,D,F);
+
+        rightClawServo = hardwareMap.get(Servo.class, "rightClaw");
+        leftClawServo = hardwareMap.get(Servo.class,"leftClaw");
+        rightClawServo.setPosition(clawOpen);
+        leftClawServo.setPosition(clawOpen);
+
+
+        stopperServo = hardwareMap.get(Servo.class, "stopper");
+        stopperServo.setPosition(stopperServoClosed);
 
         limelight = hardwareMap.get(Limelight3A.class, "Limelight");
         limelight.pipelineSwitch(1);

@@ -1,23 +1,15 @@
 package org.firstinspires.ftc.teamcode.Commands;
 
-import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 
-public class ClawCommand extends ConditionalCommand {
-    public ClawCommand(boolean state){
+public class ClawCommand extends SequentialCommandGroup {
+    public ClawCommand(double position){
         super(
-                new SequentialCommandGroup(
-                        new InstantCommand(()-> RobotHardware.getInstance().rightClawServo.setPosition(RobotHardware.getInstance().rightClawServoOpen)),
-                        new InstantCommand(()-> RobotHardware.getInstance().leftClawServo.setPosition(RobotHardware.getInstance().leftClawServoOpen))
-                ),
-                new SequentialCommandGroup(
-                        new InstantCommand(()-> RobotHardware.getInstance().rightClawServo.setPosition(RobotHardware.getInstance().rightClawServoClosed)),
-                        new InstantCommand(()-> RobotHardware.getInstance().leftClawServo.setPosition(RobotHardware.getInstance().leftClawServoClosed))
-                ),
-                ()-> state
+            new InstantCommand(()->RobotHardware.getInstance().rightClawServo.setPosition(position)),
+            new InstantCommand(()->RobotHardware.getInstance().leftClawServo.setPosition(position))
         );
 
     }
