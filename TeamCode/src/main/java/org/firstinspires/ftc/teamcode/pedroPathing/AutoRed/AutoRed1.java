@@ -55,6 +55,7 @@ public class AutoRed1 extends OpMode {
 
 
     public void buildPaths(){
+
         moveCollect1 = follower.pathBuilder()
                 .addPath(new BezierCurve(startPose, control1, collect1))
                 .setTangentHeadingInterpolation()
@@ -170,7 +171,7 @@ public class AutoRed1 extends OpMode {
         }
     }
 
-    private void setPathState(int pathState){
+    public void setPathState(int pathState){
         this.pathState = pathState;
         pathTimer.resetTimer();
     }

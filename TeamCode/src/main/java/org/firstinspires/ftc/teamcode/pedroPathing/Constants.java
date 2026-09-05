@@ -17,19 +17,23 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .forwardZeroPowerAcceleration(-37)
-            .lateralZeroPowerAcceleration(-65)
-            .mass(5)
-            .headingPIDFCoefficients(new PIDFCoefficients(1,0,0.1,0))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0,0,0,0,0))
-            .centripetalScaling(0.000075)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.01,0,0,0));
+            .mass(15)
+            .forwardZeroPowerAcceleration(-57)
+            .lateralZeroPowerAcceleration(-85)
+//            .translationalPIDFCoefficients(new PIDFCoefficients(0.25,0,0.03,0))
+//            .headingPIDFCoefficients(new PIDFCoefficients(0.9,0,0.04,0))
+//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.25,0,0.0027,0,0))
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.1, 0, 0.01 ,0.03))
+            .headingPIDFCoefficients(new PIDFCoefficients(2.5,0,0.1,0.005))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.013,0,0.0027,0,0))
+            .centripetalScaling(0.00005);//0.00005 dc nu folosim pred braking
+    //.predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.3, 0.0796,0.0059));// 0.086 0.007
 
 
     public static MecanumConstants driveConstants = new MecanumConstants()
-            .maxPower(0)
-            .xVelocity(80)
-            .yVelocity(60)
+            .maxPower(1)
+            .xVelocity(90)
+            .yVelocity(69)
             .leftFrontMotorName("fl")
             .leftFrontMotorDirection(DcMotorEx.Direction.FORWARD)
             .leftRearMotorName("bl")
@@ -43,7 +47,7 @@ public class Constants {
     public static PinpointConstants localizerConstants = new PinpointConstants()
             .forwardPodY(-2)
             .strafePodX(0)
-            .distanceUnit(DistanceUnit.MM)
+            .distanceUnit(DistanceUnit.INCH)
             .hardwareMapName("pp")
             .encoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD)
             .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)

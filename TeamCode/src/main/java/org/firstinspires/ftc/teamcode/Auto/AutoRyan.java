@@ -5,9 +5,7 @@ import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
-import com.pedropathing.util.Timer;
 
-import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -16,109 +14,220 @@ import com.seattlesolvers.solverslib.command.CommandScheduler;
 import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous
+
+@Autonomous(name = "Auto Leave Blue")
 public class AutoRyan extends OpMode {
 
     private Follower follower;
-
-    private Timer pathTimer;
-    private Timer opModeTimer;
-
-    private LLResult llResult;
-
-    private final RobotHardware robotHardware = RobotHardware.getInstance();
+    private RobotHardware robotHardware;
 
     private int pathState = -1;
-    private int limelightID = 0;
 
-    private Pose startPose = new Pose().withHeading(0);
-    private Pose leavePose = new Pose().withHeading(0);
-    private Pose parkControlPose = new Pose().withHeading(0);
-    private Pose parkPose = new Pose().withHeading(0);
+    private boolean initializationOK = false;
 
+    /*
+     * POSES
+     */
+    private Pose startPose;
+    private Pose leavePose;
+    private Pose parkControlPose;
+    private Pose parkPose;
+
+    /*
+     * PATHS
+     */
     private PathChain move;
     private PathChain park;
 
 
-    public void buildPaths() {
+    /*
+     * ============================================================
+     * BUILD PATHS
+     * ============================================================
+     */
+    private void buildPaths() {
 
-        // START -> LEAVE
+        /*
+         * START -> LEAVE
+         */
         move = follower.pathBuilder()
-                .addPath(new BezierLine(
-                        startPose,
-                        leavePose
-                ))
-                .setConstantHeadingInterpolation(startPose.getHeading())
+
+                .addPath(
+                        new BezierLine(
+                                startPose,
+                                leavePose
+                        )
+                )
+
+                /*
+                 * All poses have heading = 0.
+                 * Keep robot heading constant.
+                 */
+                .setConstantHeadingInterpolation(0)
+
                 .build();
 
-        // LEAVE -> PARK
+
+        /*
+         * LEAVE -> PARK
+         */
         park = follower.pathBuilder()
-                .addPath(new BezierCurve(
-                        leavePose,
-                        parkControlPose,
-                        parkPose
-                ))
-                .setConstantHeadingInterpolation(leavePose.getHeading())
+
+                .addPath(
+                        new BezierCurve(
+                                leavePose,
+                                parkControlPose,
+                                parkPose
+                        )
+                )
+
+                .setConstantHeadingInterpolation(0)
+
                 .build();
     }
 
 
-    public void statePathUpdate() {
+    /*
+     * ============================================================
+     * STATE MACHINE
+     * ============================================================
+     */
+    private void statePathUpdate() {
+
+        /*
+         * Safety:
+         * never execute paths if initialization failed.
+         */
+        if (!initializationOK || follower == null) {
+            return;
+        }
+
 
         switch (pathState) {
 
             /*
+             * ----------------------------------------------------
              * STATE 0
-             * Start first trajectory:
              *
-             * startPose -> leavePose
+             * Start:
+             *
+             * START -> LEAVE
+             * ----------------------------------------------------
              */
             case 0:
 
-                follower.followPath(move, true);
+                if (move != null) {
 
-                setPathState(1);
+                    follower.followPath(move, true);
+
+                    pathState = 1;
+
+                } else {
+
+                    telemetry.addLine(
+                            "ERROR: move path is NULL"
+                    );
+
+                    pathState = -99;
+                }
 
                 break;
 
 
             /*
+             * ----------------------------------------------------
              * STATE 1
-             * Wait until first trajectory is finished.
+             *
+             * Wait for START -> LEAVE to finish.
+             * ----------------------------------------------------
              */
             case 1:
 
                 if (!follower.isBusy()) {
 
-                    follower.followPath(park, true);
+                    if (park != null) {
 
-                    setPathState(2);
+                        /*
+                         * Start:
+                         *
+                         * LEAVE -> PARK
+                         */
+                        follower.followPath(park, true);
+
+                        pathState = 2;
+
+                    } else {
+
+                        telemetry.addLine(
+                                "ERROR: park path is NULL"
+                        );
+
+                        pathState = -99;
+                    }
                 }
 
                 break;
 
 
             /*
+             * ----------------------------------------------------
              * STATE 2
-             * Wait until park trajectory is finished.
+             *
+             * Wait until PARK path is finished.
+             * ----------------------------------------------------
              */
             case 2:
 
                 if (!follower.isBusy()) {
 
-                    setPathState(67);
+                    pathState = 67;
                 }
 
                 break;
 
 
             /*
+             * ----------------------------------------------------
              * STATE 67
-             * Autonomous finished.
+             *
+             * Autonomous successfully finished.
+             * ----------------------------------------------------
              */
             case 67:
 
-                telemetry.addLine("Autonomous finished");
+                telemetry.addLine(
+                        "AUTONOMOUS FINISHED"
+                );
+
+                break;
+
+
+            /*
+             * ----------------------------------------------------
+             * STATE -1
+             *
+             * Waiting for START.
+             * ----------------------------------------------------
+             */
+            case -1:
+
+                telemetry.addLine(
+                        "Waiting for START..."
+                );
+
+                break;
+
+
+            /*
+             * ----------------------------------------------------
+             * ERROR
+             * ----------------------------------------------------
+             */
+            case -99:
+
+                telemetry.addLine(
+                        "AUTONOMOUS ERROR"
+                );
 
                 break;
 
@@ -126,8 +235,8 @@ public class AutoRyan extends OpMode {
             default:
 
                 telemetry.addData(
-                        "Autonomous state",
-                        "Waiting / invalid state: " + pathState
+                        "Unknown pathState",
+                        pathState
                 );
 
                 break;
@@ -135,16 +244,90 @@ public class AutoRyan extends OpMode {
     }
 
 
-    private void setPathState(int newState) {
-
-        pathState = newState;
-
-        pathTimer.resetTimer();
-    }
-
-
+    /*
+     * ============================================================
+     * INIT
+     * ============================================================
+     */
     @Override
     public void init() {
+
+        /*
+         * --------------------------------------------------------
+         * 1. Reset scheduler
+         * --------------------------------------------------------
+         */
+        CommandScheduler.getInstance().reset();
+
+
+        /*
+         * --------------------------------------------------------
+         * 2. GET ROBOT HARDWARE
+         *
+         * IMPORTANT:
+         * Do this BEFORE reading RobotHardware.LEAVE_POINT.
+         * --------------------------------------------------------
+         */
+        robotHardware = RobotHardware.getInstance();
+
+
+        if (robotHardware == null) {
+
+            telemetry.addLine(
+                    "FATAL ERROR: RobotHardware is NULL"
+            );
+
+            telemetry.update();
+
+            initializationOK = false;
+
+            return;
+        }
+
+
+        /*
+         * --------------------------------------------------------
+         * 3. INITIALIZE HARDWARE
+         *
+         * IMPORTANT:
+         * This happens BEFORE reading LEAVE_POINT.
+         * --------------------------------------------------------
+         */
+        robotHardware.init(
+                hardwareMap,
+                true
+        );
+
+
+        /*
+         * --------------------------------------------------------
+         * 4. CREATE FOLLOWER
+         * --------------------------------------------------------
+         */
+        follower = Constants.createFollower(
+                hardwareMap
+        );
+
+
+        if (follower == null) {
+
+            telemetry.addLine(
+                    "FATAL ERROR: Follower is NULL"
+            );
+
+            telemetry.update();
+
+            initializationOK = false;
+
+            return;
+        }
+
+
+        /*
+         * --------------------------------------------------------
+         * 5. Coordinates
+         * --------------------------------------------------------
+         */
 
         double startPoseX;
         double startPoseY;
@@ -160,199 +343,289 @@ public class AutoRyan extends OpMode {
 
 
         /*
-         * Select coordinates according to starting position.
+         * --------------------------------------------------------
+         * SAFETY FOR NULL LEAVE_POINT
+         *
+         * switch(null) = NullPointerException
+         * --------------------------------------------------------
          */
-        switch (RobotHardware.LEAVE_POINT) {
 
-            case LOADING:
+        if (RobotHardware.LEAVE_POINT == null) {
 
-                startPoseX = 125;
-                startPoseY = 59;
+            /*
+             * Fallback to HUMAN
+             */
 
-                leavePoseX = 110;
-                leavePoseY = 60;
+            telemetry.addLine(
+                    "WARNING: LEAVE_POINT is NULL"
+            );
 
-                controlParkPoseX = 103.3;
-                controlParkPoseY = 51;
-
-                parkPoseX = 77;
-                parkPoseY = 52.8;
-
-                break;
+            telemetry.addLine(
+                    "Using HUMAN coordinates"
+            );
 
 
-            default: // HUMAN
+            startPoseX = 125;
+            startPoseY = 83;
 
-                startPoseX = 125;
-                startPoseY = 83;
+            leavePoseX = 108.5;
+            leavePoseY = 82.2;
 
-                leavePoseX = 108.5;
-                leavePoseY = 82.2;
+            controlParkPoseX = 99.6;
+            controlParkPoseY = 73.6;
 
-                controlParkPoseX = 99.6;
-                controlParkPoseY = 73.6;
+            parkPoseX = 78;
+            parkPoseY = 73;
 
-                parkPoseX = 78;
-                parkPoseY = 73;
+        } else {
 
-                break;
-        }
+            switch (RobotHardware.LEAVE_POINT) {
 
+                /*
+                 * ================================================
+                 * LOADING SIDE
+                 * ================================================
+                 */
+                case LOADING:
 
-        /*
-         * Build poses.
-         */
-        startPose = startPose
-                .withX(startPoseX)
-                .withY(startPoseY);
+                    startPoseX = 125;
+                    startPoseY = 59;
 
-        leavePose = leavePose
-                .withX(leavePoseX)
-                .withY(leavePoseY);
+                    leavePoseX = 110;
+                    leavePoseY = 60;
 
-        parkControlPose = parkControlPose
-                .withX(controlParkPoseX)
-                .withY(controlParkPoseY);
+                    controlParkPoseX = 103.3;
+                    controlParkPoseY = 51;
 
-        parkPose = parkPose
-                .withX(parkPoseX)
-                .withY(parkPoseY);
+                    parkPoseX = 77;
+                    parkPoseY = 52.8;
 
-
-        /*
-         * Timers.
-         */
-        pathTimer = new Timer();
-        opModeTimer = new Timer();
+                    break;
 
 
-        /*
-         * Pedro Pathing.
-         */
-        follower = Constants.createFollower(hardwareMap);
+                /*
+                 * ================================================
+                 * HUMAN SIDE
+                 * ================================================
+                 */
+                default:
 
+                    startPoseX = 125;
+                    startPoseY = 83;
 
-        /*
-         * Robot hardware.
-         */
-        robotHardware.init(hardwareMap, true);
+                    leavePoseX = 108.5;
+                    leavePoseY = 82.2;
 
+                    controlParkPoseX = 99.6;
+                    controlParkPoseY = 73.6;
 
-        /*
-         * Command scheduler.
-         */
-        CommandScheduler.getInstance().reset();
+                    parkPoseX = 78;
+                    parkPoseY = 73;
 
-
-        /*
-         * Build paths AFTER follower and poses are initialized.
-         */
-        buildPaths();
-
-
-        /*
-         * Tell Pedro Pathing the real starting position.
-         */
-        follower.setStartingPose(startPose);
-
-
-        /*
-         * Do not run autonomous before START.
-         */
-        pathState = -1;
-
-
-        telemetry.addLine("AutoLeaveBlue initialized");
-        telemetry.addData("Start X", startPose.getX());
-        telemetry.addData("Start Y", startPose.getY());
-        telemetry.addData("Leave X", leavePose.getX());
-        telemetry.addData("Leave Y", leavePose.getY());
-        telemetry.addData("Park X", parkPose.getX());
-        telemetry.addData("Park Y", parkPose.getY());
-
-        telemetry.update();
-    }
-
-
-    @Override
-    public void start() {
-
-        opModeTimer.resetTimer();
-
-        /*
-         * Start autonomous state machine.
-         */
-        setPathState(0);
-
-        /*
-         * Start first path immediately.
-         */
-        statePathUpdate();
-    }
-
-
-    @Override
-    public void loop() {
-
-        /*
-         * Update command scheduler.
-         */
-        CommandScheduler.getInstance().run();
-
-
-        /*
-         * VERY IMPORTANT:
-         * Pedro Pathing must be updated every loop.
-         */
-        follower.update();
-
-
-        /*
-         * Update autonomous state machine.
-         */
-        statePathUpdate();
-
-
-        /*
-         * Limelight
-         */
-        if (limelightID == 0) {
-
-            llResult = robotHardware.limelight.getLatestResult();
-
-            if (llResult != null
-                    && llResult.isValid()
-                    && !llResult.getFiducialResults().isEmpty()) {
-
-                limelightID =
-                        llResult
-                                .getFiducialResults()
-                                .get(0)
-                                .getFiducialId();
+                    break;
             }
         }
 
 
         /*
-         * Save final/current pose for TeleOp.
+         * --------------------------------------------------------
+         * 6. CREATE POSES
+         * --------------------------------------------------------
          */
-        RobotHardware.endPose = follower.getPose();
+
+        startPose = new Pose(
+                startPoseX,
+                startPoseY,
+                0
+        );
+
+        leavePose = new Pose(
+                leavePoseX,
+                leavePoseY,
+                0
+        );
+
+        parkControlPose = new Pose(
+                controlParkPoseX,
+                controlParkPoseY,
+                0
+        );
+
+        parkPose = new Pose(
+                parkPoseX,
+                parkPoseY,
+                0
+        );
 
 
         /*
-         * Telemetry
+         * --------------------------------------------------------
+         * 7. BUILD PATHS
+         * --------------------------------------------------------
          */
-        telemetry.addData("Path state", pathState);
+        buildPaths();
 
-        telemetry.addData(
-                "Follower busy",
-                follower.isBusy()
+
+        /*
+         * --------------------------------------------------------
+         * 8. SET INITIAL ROBOT POSITION
+         * --------------------------------------------------------
+         */
+        follower.setPose(
+                startPose
+        );
+
+
+        /*
+         * --------------------------------------------------------
+         * 9. INITIAL STATE
+         * --------------------------------------------------------
+         */
+        pathState = -1;
+
+        initializationOK = true;
+
+
+        /*
+         * --------------------------------------------------------
+         * TELEMETRY
+         * --------------------------------------------------------
+         */
+
+        telemetry.addLine(
+                "AUTO INITIALIZATION OK"
         );
 
         telemetry.addData(
-                "Path time",
-                "%.2f s",
-                pathTimer.getElapsedTimeSeconds()
+                "Start",
+                "(%.1f, %.1f)",
+                startPose.getX(),
+                startPose.getY()
+        );
+
+        telemetry.addData(
+                "Leave",
+                "(%.1f, %.1f)",
+                leavePose.getX(),
+                leavePose.getY()
+        );
+
+        telemetry.addData(
+                "Control",
+                "(%.1f, %.1f)",
+                parkControlPose.getX(),
+                parkControlPose.getY()
+        );
+
+        telemetry.addData(
+                "Park",
+                "(%.1f, %.1f)",
+                parkPose.getX(),
+                parkPose.getY()
+        );
+
+        telemetry.update();
+    }
+
+
+    /*
+     * ============================================================
+     * START
+     * ============================================================
+     */
+    @Override
+    public void start() {
+
+        /*
+         * Don't start if init failed.
+         */
+        if (!initializationOK || follower == null) {
+
+            telemetry.addLine(
+                    "CANNOT START: initialization failed"
+            );
+
+            telemetry.update();
+
+            return;
+        }
+
+
+        /*
+         * State 0 will start the first path.
+         */
+        pathState = 0;
+
+
+        /*
+         * Start immediately.
+         */
+        statePathUpdate();
+    }
+
+
+    /*
+     * ============================================================
+     * LOOP
+     * ============================================================
+     */
+    @Override
+    public void loop() {
+
+        /*
+         * Safety
+         */
+        if (!initializationOK || follower == null) {
+
+            telemetry.addLine(
+                    "AUTO NOT INITIALIZED"
+            );
+
+            telemetry.update();
+
+            return;
+        }
+
+
+        /*
+         * Command scheduler
+         */
+        CommandScheduler
+                .getInstance()
+                .run();
+
+
+        /*
+         * VERY IMPORTANT:
+         * Update Pedro every loop.
+         */
+        follower.update();
+
+
+        /*
+         * Update state machine.
+         */
+        statePathUpdate();
+
+
+        /*
+         * Save current pose.
+         */
+        RobotHardware.endPose =
+                follower.getPose();
+
+
+        /*
+         * TELEMETRY
+         */
+        telemetry.addData(
+                "Path State",
+                pathState
+        );
+
+        telemetry.addData(
+                "Follower Busy",
+                follower.isBusy()
         );
 
         telemetry.addData(
@@ -369,13 +642,8 @@ public class AutoRyan extends OpMode {
 
         telemetry.addData(
                 "Heading",
-                "%.2f deg",
-                Math.toDegrees(follower.getPose().getHeading())
-        );
-
-        telemetry.addData(
-                "Limelight ID",
-                limelightID
+                "%.2f",
+                follower.getPose().getHeading()
         );
 
         telemetry.update();

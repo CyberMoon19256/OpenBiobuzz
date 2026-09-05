@@ -33,17 +33,19 @@ public class RobotHardware{
     }
     public enum alliance{
         RED,
-        BLUE
+        BLUE,
+        NULL
     }
     public enum leavePoint{
         LOADING,
-        HUMAN
+        HUMAN,
+        NULL
     }
     //*1 inspre loading 2 inspre human
     //*blue
 
-    public static alliance ALLIANCE;
-    public static leavePoint LEAVE_POINT;
+    public static alliance ALLIANCE = alliance.NULL;
+    public static leavePoint LEAVE_POINT = leavePoint.NULL;
 
     public Pose blueStartingPose1 = new Pose(125,59);
     public Pose blueStartingPose2 = new Pose(125,83);
