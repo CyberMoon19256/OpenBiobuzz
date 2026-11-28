@@ -14,8 +14,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.subsystems.SliderSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.SliderSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.SliderSubsystem;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.Random;
 
@@ -88,7 +88,6 @@ public class RobotHardware{
     public Servo rightClawServo;
     public Servo stopperServo;
     public Limelight3A limelight;
-    public final Random random = new Random();
 
     public static int sliderMax = 3300;
     public static int sliderMin = 0;
@@ -100,74 +99,11 @@ public class RobotHardware{
     public static double F = 0;
     public static int sliderTick = 15;
     public SliderSubsystem slider;
-    public double stopperServoOpen = 0.5;
+    public double stopperServoOpen = 0.45;
     public double stopperServoClosed = 0.55;
     public static double clawOpen = 0.16;
-    public static double clawClosed = 0.045;
-    public boolean clawState = true;
-
-
+    public static double clawClosed = 0.043;
     public double headingClip = 0.1;
-
-
-    //? tag id, 1/2(closer to loading/human)
-    public Pose getParkPose(int id, int distance, alliance color){
-        switch(id){
-            case 21:
-                switch (distance){
-                    case 1:
-                        switch(color){
-                            case RED:
-                                return redParkLoadingPose1;
-                            case BLUE:
-                                return blueParkHumanPose1;
-                        }
-                    case 2:
-                        switch (color){
-                            case RED:
-                                return redParkLoadingPose2;
-                            case BLUE:
-                                return blueParkHumanPose2;
-                        }
-                }
-            case 22:
-                switch (distance){
-                    case 1:
-                        switch(color){
-                            case RED:
-                                return redParkMiddlePose1;
-                            case BLUE:
-                                return blueParkMiddlePose1;
-                        }
-                    case 2:
-                        switch (color){
-                            case RED:
-                                return redParkMiddlePose2;
-                            case BLUE:
-                                return blueParkMiddlePose2;
-                        }
-                }
-            case 23:
-                switch (distance){
-                    case 1:
-                        switch(color){
-                            case RED:
-                                return redParkHumanPose1;
-                            case BLUE:
-                                return blueParkLoadingPose1;
-                        }
-                    case 2:
-                        switch (color){
-                            case RED:
-                                return redParkHumanPose2;
-                            case BLUE:
-                                return blueParkLoadingPose2;
-                        }
-                }
-        }
-
-        return null;
-    }
 
     public void init(HardwareMap hardwareMap, boolean isAuto) {
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pp");
@@ -221,7 +157,7 @@ public class RobotHardware{
 
         //follower = Constants.createFollower(hardwareMap);
         if (isAuto) {
-
+            follower = Constants.createFollower(hardwareMap);
         }
     }
 }

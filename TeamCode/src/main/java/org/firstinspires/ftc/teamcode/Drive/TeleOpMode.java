@@ -25,7 +25,6 @@ import org.firstinspires.ftc.teamcode.Hardware.RobotHardware;
 @TeleOp(name = "TeleOp", group="Drive")
 public class TeleOpMode extends CommandOpMode{
     int sliderTarget;
-    int yReverse = 1;
     double x;
     double y;
     double rx;
@@ -43,7 +42,7 @@ public class TeleOpMode extends CommandOpMode{
         gamepadEx = new GamepadEx(gamepad1);
         robot.init(hardwareMap, false);
         gamepadEx.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whileHeld(
+                .whenPressed(
                         new IntakeMotorCommand(1)
         )
                 .whenReleased(
@@ -59,11 +58,10 @@ public class TeleOpMode extends CommandOpMode{
                 );
         gamepadEx.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(
-                        new SequentialCommandGroup(
-                                new StopperServoCommand(robot.stopperServoOpen),
-                                new WaitCommand(100),
-                                new StopperServoCommand(robot.stopperServoClosed)
-                        )
+                        new StopperServoCommand(robot.stopperServoOpen)
+                )
+                .whenReleased(
+                        new StopperServoCommand(robot.stopperServoClosed)
                 );
         gamepadEx.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(()->sliderTarget = RobotHardware.sliderMax);
@@ -76,25 +74,13 @@ public class TeleOpMode extends CommandOpMode{
                 .whenReleased(
                         new IntakeMotorCommand(0)
                 );
-//        gamepadEx.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
-//                .whenPressed(new ConditionalCommand(
-//                            new InstantCommand(()-> yReverse = -1),
-//                            new InstantCommand(()-> yReverse = 1),
-//                            ()-> yReverse > 0
-//                        )
-//                );
-
     }
     @Override
     public void run(){
-        CommandScheduler.getInstance().run();
+        super.run();
         x = gamepad1.left_stick_x;
         y = -gamepad1.left_stick_y;
         rx = gamepad1.right_stick_x;
-        sliderTarget += (int) (RobotHardware.sliderTick * gamepad1.right_trigger);
-        sliderTarget = Range.clip(sliderTarget,RobotHardware.sliderMin,RobotHardware.sliderMax);
-        sliderTarget -= (int) (RobotHardware.sliderTick * gamepad1.left_trigger);
-        sliderTarget = Range.clip(sliderTarget,RobotHardware.sliderMin,RobotHardware.sliderMax);
         frontLeftPower = (y + x + rx) ;
         backLeftPower = (y - x + rx) ;
         frontRightPower = (y - x - rx) ;
